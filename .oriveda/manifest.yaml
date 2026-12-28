@@ -109,6 +109,12 @@ decisions:
     status: Frozen
     version: 1.0.0
     milestone: M8
+  - id: ADR-0008
+    title: Delegated Review — Letting an Agent Answer for the Owner
+    path: knowledge/decisions/ADR-0008-delegated-review.md
+    status: Draft
+    version: 0.1.0
+    milestone: M8
 
 # The fixed PRM-* catalog is framework-level (defined by OV-008), unlike
 # domains/features above which are always empty here — those are
