@@ -1,7 +1,7 @@
 ---
 id: ADR-0009
 title: Companion Skills — Using Third-Party Agent Skills Alongside Oriveda
-version: 0.1.0
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers: []
@@ -89,7 +89,10 @@ to a new project, before Discovery starts, the agent:
 2. tells the owner in one message what each skill is for, what it would
    need under rule 2, and how to turn it off;
 3. installs them at the listed versions and records them, without waiting
-   for a yes to each one.
+   for a yes to each one;
+4. checks that each skill has loaded. Some agent tools load a new skill
+   only in a new session. If so, it asks the owner to start one before
+   Discovery.
 
 The record is a `companion_skills:` section in the project's
 `knowledge/manifest.yaml`:
@@ -111,6 +114,9 @@ skill back on.
 
 `pin` is a commit or a release version. Changing it is a reviewed change
 like any other. `source` is the original repository, not a copy of it.
+
+A skill the owner already has in their agent tool is recorded here only if
+the project relies on it. If it has no version to pin, the entry says so.
 
 An existing project that upgrades Oriveda is told about the skills, but
 none is turned on until its owner agrees. Skills outside the recommended
@@ -165,27 +171,57 @@ that project.
 **8. Recommended only after use.** Oriveda's list of recommended skills
 lives in `.oriveda/companion-skills.yaml`, not in this ADR, so it can
 change without amending a decision. Being on it means being on by default,
-so a skill joins only after it has been used on one real slice, with a short note of what it caught, what it cost and
-what it got wrong. It leaves when it is abandoned upstream, or when a
+so a skill joins only after it has been used on one real slice, with a
+short note of what it caught, what it cost and what it got wrong. It leaves when it is abandoned upstream, or when a
 better one replaces it.
+
+**9. No emoji.** Replies, reports, specs, code comments and commit
+messages written with a skill contain no emoji or emoticons, even when the
+skill's own format asks for them. Plain words or numbering replace them:
+`Q1` and `Recommended:`, or `Pass` and `Fail`. The skill's files are not
+edited, so the pin stays valid. The exception is a product whose own
+content needs emoji.
 
 ### Candidates
 
-These were read on 2026-12-28 but not run, so **none is recommended
-yet, and none is on by default yet**. Benchmarks their authors publish are not counted as evidence here.
+These were read on 2026-12-28. Only `grilling` has been used on a real
+slice, so it is the only one that has met rule 8. **None is on by default
+until this ADR is Frozen.** Benchmarks their authors publish are not
+counted as evidence here.
 
 | Candidate | Would help with | Watch for |
 | --- | --- | --- |
-| [mattpocock/skills](https://github.com/mattpocock/skills) (`grilling`, `tdd`, `diagnosing-bugs`) | Interviewing the owner in Discovery, tests, debugging | `domain-modeling` and `to-spec` in the same set write glossaries, decision records and specs to their own locations (rule 4) |
+| [mattpocock/skills](https://github.com/mattpocock/skills) (`grilling`, `tdd`, `diagnosing-bugs`) | Interviewing the owner in Discovery, tests, debugging | `domain-modeling` and `to-spec` in the same set write glossaries, decision records and specs to their own locations (rule 4). `grilling` puts emoji in its question format (rule 9) |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Security Standard; High-tier slices. Separate agents try to disprove each finding | Uses many agents. Its full audit needs a sandbox to run target code. Its optional dependency check sends public package names and versions to outside services, after asking |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Keeping changes small | Its hooks load it into every subagent by default. `PONYTAIL_SUBAGENT_MATCHER` limits that (rule 7) |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Accessibility Standard and interface quality, through a rule-based checker that runs in CI | Writes `PRODUCT.md` and `DESIGN.md`. Its hook can download a program on the first edit. Has optional telemetry |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Accessibility Standard and interface quality, through a rule-based checker that runs in CI | Writes `PRODUCT.md` and `DESIGN.md`. Its hook can download a program on the first edit. Has optional telemetry. Its critique report format uses emoji (rule 9) |
 
 Two others were considered and left out.
 [Nutlope/hallmark](https://github.com/Nutlope/hallmark) overlaps with
 Impeccable, and suits new marketing pages more than product work.
 [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) shapes how
 replies read, which is a personal choice, not a project one.
+
+### First Trial
+
+A consuming project used `grilling` for Discovery on 2026-12-28. This is
+its rule 8 note, from a report by the project's builder agent:
+
+- **Caught:** a condition that became a stricter test, and the limits,
+  priorities and "ask me if…" triggers the reviewers relied on.
+- **Cost:** three rounds of questions for the owner. Tokens weren't
+  measured.
+- **Got wrong:** its format uses emoji. It asks until nothing is assumed,
+  which works against delegating. It doesn't ask where an idea came from or
+  what the owner can judge, so the agent has to (`ADR-0008` rule 1). It
+  couldn't be loaded in the session that installed it.
+
+Rules 1, 3, 4 and 7 held for this one skill, with a correction for emoji.
+Rules 2, 5 and 6 weren't really tested, because `grilling` has no hooks,
+needs no network and reports no findings.
+
+This led to the loading check and the note on already installed skills in
+rule 1. The owner approved both after reading the trial report.
 
 ### Consequences
 
@@ -217,6 +253,8 @@ The owner decided these on 2026-12-28:
 3. A target project's glossary lives at `knowledge/glossary.yaml` (rule 4).
 4. `scripts/validate.py` will check the `companion_skills:` section, but
    only after the trial, once the format has settled.
+5. Output written with a skill contains no emoji (rule 9). The owner added
+   this during the first trial.
 
 ### Required Updates
 
@@ -225,7 +263,7 @@ To apply in the change that freezes this ADR, not before:
 - `.oriveda/companion-skills.yaml`: create it, with only the skills that
   have met rule 8.
 - The setup prompt in the root `README.md`: add the rule 1 step before
-  Discovery.
+  Discovery, and the rule 9 instruction.
 - `scripts/validate.py`: check each `companion_skills:` entry, for example
   for a missing `pin`.
 - `OV-006`, and a new glossary template: give a target project's glossary
@@ -242,8 +280,8 @@ To apply in the change that freezes this ADR, not before:
 
 ### Revisit Criteria
 
-- **Trial before freezing:** use one candidate on a real slice, and check
-  whether rules 3 and 4 held without repeated correction.
+- **Second trial before freezing:** use a candidate that reports findings
+  or needs hooks or network access, so that rules 2, 5 and 6 are tested.
 - Owners often turn off the same skill. It shouldn't be on by default.
 - Skills keep writing outside `knowledge/` despite rule 4. The rule then
   needs a tool to enforce it.
