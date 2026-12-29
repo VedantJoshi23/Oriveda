@@ -33,6 +33,13 @@ them the output is exactly as before:
   - advisory_paths: globs for documents that may be linked but don't bind;
     a link to one is info, a Frozen spec's depends_on on one is an error
 
+A project may also record its companion skills (ADR-0009) in an optional
+`companion_skills:` section of the same file. Each entry needs a name, a
+true/false `enabled`, a source, a pin, a purpose, and `hooks` and `network`
+(`none`, or what the owner approved). Without the section, nothing is
+checked. Oriveda's own list, .oriveda/companion-skills.yaml, is checked the
+same way when this repository is validated.
+
 Frontmatter may be written two ways in this repo: raw `---`-delimited at
 the very top of the file (what the template specifies), or wrapped in a
 ```yaml fenced block under a "# Metadata" heading. Both parse; the second
@@ -437,6 +444,55 @@ def check_manifest_sync(docs: list[ParsedDoc], manifest: dict,
             ))
 
 
+SKILLS_LIST = Path(".oriveda") / "companion-skills.yaml"
+SKILL_FIELDS = ("name", "enabled", "source", "pin", "purpose", "hooks", "network")
+LISTED_SKILL_FIELDS = ("name", "source", "path", "pin", "purpose", "applies_when",
+                       "hooks", "network", "offers", "trial")
+# Names that move, so they pin nothing.
+MOVING_PINS = {"latest", "main", "master", "head", "stable", "next", "*"}
+
+
+def check_companion_skills(entries, rel: str, required: tuple[str, ...],
+                           findings: list[Finding]) -> None:
+    """ADR-0009 rules 1 and 2: each skill is recorded, pinned, and says which
+    hooks and network use were approved."""
+    if entries is None:
+        return
+    if not isinstance(entries, list):
+        findings.append(Finding(rel, "error", "companion skills must be a list of entries"))
+        return
+    seen: set[str] = set()
+    for number, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict):
+            findings.append(Finding(rel, "error", f"companion skill #{number} must be a mapping"))
+            continue
+        name = entry.get("name")
+        label = f"companion skill '{name}'" if name else f"companion skill #{number}"
+        for f in required:
+            if entry.get(f) in (None, "", [], {}):
+                hint = (" (write 'none' if nothing was approved)" if f in ("hooks", "network")
+                        else " (write 'none' if it has no version to pin)" if f == "pin" else "")
+                findings.append(Finding(rel, "error", f"{label}: missing '{f}'{hint}"))
+        if name:
+            if str(name) in seen:
+                findings.append(Finding(rel, "error", f"{label} is listed more than once"))
+            seen.add(str(name))
+        enabled = entry.get("enabled")
+        if "enabled" in required and enabled not in (None, "") and not isinstance(enabled, bool):
+            findings.append(Finding(rel, "error", f"{label}: 'enabled' must be true or false"))
+        for f in ("hooks", "network"):
+            if isinstance(entry.get(f), bool):
+                findings.append(Finding(
+                    rel, "error", f"{label}: '{f}' must be 'none' or say what the owner approved"))
+        pin = str(entry.get("pin") or "").strip().lower()
+        if pin in MOVING_PINS:
+            findings.append(Finding(
+                rel, "error",
+                f"{label}: pin '{entry['pin']}' can change; use a commit or a release version"))
+        elif pin == "none":
+            findings.append(Finding(rel, "info", f"{label} has no pinned version (pin: none)"))
+
+
 DIVERGENCE_LOG = Path("knowledge") / "decisions" / "DIVERGENCE-LOG.md"
 _SPEC_REF_RE = re.compile(r"\b([A-Z]+-[A-Z0-9][A-Z0-9-]*)\b")
 
@@ -557,7 +613,12 @@ def main() -> int:
         check_dependency_graph(doc, known_ids, findings)
 
     check_manifest_sync(docs, manifest, findings)
-    if args.root is not None:
+    if args.root is None:
+        listed = yaml.safe_load((REPO_ROOT / SKILLS_LIST).read_text()) or {}
+        check_companion_skills(listed.get("skills"), str(SKILLS_LIST), LISTED_SKILL_FIELDS, findings)
+    else:
+        check_companion_skills(manifest.get("companion_skills"), str(PROJECT_MANIFEST),
+                               SKILL_FIELDS, findings)
         check_divergence_log(docs, findings)
 
     errors = [f for f in findings if f.level == "error"]

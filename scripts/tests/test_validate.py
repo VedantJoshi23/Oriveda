@@ -1,5 +1,5 @@
 """Tests for scripts/validate.py: the optional `validator:` project settings
-(ADR-0004), and proof that without them the output is unchanged from v0.2.0.
+(ADR-0004), the optional `companion_skills:` section (ADR-0009), and proof that without them the output is unchanged from v0.2.0.
 
 Run with: python -m pytest scripts/tests
 """
@@ -265,3 +265,81 @@ def test_unknown_setting_is_a_warning_not_a_failure(tmp_path):
     assert code == 0
     assert any("validator.future_setting is not a setting this validator knows" in w
                for w in lines(out, "WARNING"))
+
+
+# --- Companion skills (ADR-0009) --------------------------------------------
+
+SKILL = {
+    "name": "security-audit", "enabled": "true",
+    "source": "https://github.com/cloudflare/security-audit-skill",
+    "pin": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+    "purpose": "Security reviews of High-tier slices", "hooks": "none", "network": "none",
+}
+
+
+def skills(*entries: dict) -> str:
+    text = "\ncompanion_skills:\n"
+    for entry in entries:
+        text += "  - " + "\n    ".join(f"{k}: {v}" for k, v in entry.items()) + "\n"
+    return FULL_SETTINGS + text
+
+
+def test_a_complete_skill_entry_changes_nothing(tmp_path):
+    plain = validate("--root", str(project(tmp_path / "plain", FULL_SETTINGS)))
+    with_skill = validate("--root", str(project(tmp_path / "skill", skills(SKILL))))
+    assert with_skill == plain
+    assert with_skill[0] == 0
+
+
+@pytest.mark.parametrize("empty", ["\ncompanion_skills:\n", "\ncompanion_skills: []\n"])
+def test_an_empty_skills_section_is_identical_to_v020(v020, tmp_path, empty):
+    plain = str(project(tmp_path / "plain"))
+    configured = str(project(tmp_path / "configured", empty))
+    assert validate("--root", configured) == v020("--root", plain)
+
+
+@pytest.mark.parametrize("missing", list(SKILL))
+def test_each_skill_field_is_required(tmp_path, missing):
+    entry = {k: v for k, v in SKILL.items() if k != missing}
+    code, out = validate("--root", str(project(tmp_path, skills(entry))))
+    assert code == 1
+    assert [e for e in lines(out, "ERROR") if f"missing '{missing}'" in e]
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"pin": "latest"}, "can change"),
+    ({"pin": "main"}, "can change"),
+    ({"enabled": "maybe"}, "must be true or false"),
+    ({"hooks": "true"}, "must be 'none' or say what the owner approved"),
+    ({"network": "false"}, "must be 'none' or say what the owner approved"),
+])
+def test_bad_skill_values_are_errors(tmp_path, change, message):
+    code, out = validate("--root", str(project(tmp_path, skills({**SKILL, **change}))))
+    assert code == 1
+    assert any(message in e for e in lines(out, "ERROR"))
+
+
+def test_a_disabled_skill_and_a_numeric_version_are_accepted(tmp_path):
+    entry = {**SKILL, "enabled": "false", "pin": "1.3"}
+    code, _ = validate("--root", str(project(tmp_path, skills(entry))))
+    assert code == 0
+
+
+def test_pin_none_is_info(tmp_path):
+    code, out = validate("--root", str(project(tmp_path, skills({**SKILL, "pin": "none"}))))
+    assert code == 0
+    assert any("has no pinned version" in i for i in lines(out, "INFO"))
+
+
+def test_a_skill_listed_twice_is_an_error(tmp_path):
+    code, out = validate("--root", str(project(tmp_path, skills(SKILL, SKILL))))
+    assert code == 1
+    assert any("listed more than once" in e for e in lines(out, "ERROR"))
+
+
+@pytest.mark.parametrize("section", ["\ncompanion_skills: security-audit\n",
+                                     "\ncompanion_skills: [security-audit]\n"])
+def test_a_malformed_skills_section_is_reported_not_a_crash(tmp_path, section):
+    code, out = validate("--root", str(project(tmp_path, FULL_SETTINGS + section)))
+    assert code == 1
+    assert lines(out, "ERROR")

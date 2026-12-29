@@ -475,3 +475,50 @@ From the first field report:
 - dependency modes in the block (read vs. command).
 
 Also not yet addressed: the engine reading `lifecycle_aliases`.
+
+---
+
+## v0.4.0: Companion Skills (post-M8)
+
+New projects now start with a short list of third-party agent skills, at
+pinned versions, that the owner can turn off. `ADR-0009` was tried on two
+features of one consuming project before it was frozen.
+
+### Added
+
+- `ADR-0009` v1.0.0 (Frozen): the rules for using skills alongside Oriveda.
+  Oriveda points to skills and never bundles them, Frozen specs outrank
+  them, hooks and network access need the owner's yes, and their output
+  contains no emoji.
+- `.oriveda/companion-skills.yaml`: the recommended list. It starts with
+  `grilling` for Discovery and `security-audit` for High-tier slices.
+- `scripts/validate.py --root` checks an optional `companion_skills:`
+  section in a project's `knowledge/manifest.yaml`: required fields, a pin
+  that can't move, and no duplicates. Oriveda's own list is checked too.
+- `templates/glossary-template.yaml`, for an optional project glossary at
+  `knowledge/glossary.yaml`.
+- Glossary term: *companion skill*.
+
+### Changed
+
+- The setup prompts in `README.md` and on the site set up companion skills
+  before Discovery.
+- `OV-005` v0.3.0: a Standard's Enforcement may name a companion skill.
+- `OV-006` v0.5.0: gives the optional project glossary its home.
+- `PRM-REVIEW` v0.2.0 (Draft): includes results from skills named under
+  Enforcement.
+- `ADR-0008` v0.3.1 (Draft): decisions about skills are reserved for the
+  owner.
+
+### Obligations for consuming projects
+
+None. In an existing project, no skill is turned on until its owner agrees.
+Without a `companion_skills:` section, the validator's output is unchanged.
+A project that already has one may see new errors, for example for a missing
+`pin`. No existing Standard, Domain Specification or glossary needs editing.
+
+### Not yet tried
+
+Skills on by default in a new project, turning one off, and approved hooks
+or network use. `ADR-0009` says to check rules 1 and 2 when these first
+happen.

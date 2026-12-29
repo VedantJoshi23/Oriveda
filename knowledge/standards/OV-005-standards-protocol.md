@@ -1,14 +1,14 @@
 ---
 id: OV-005
 title: M4 Standards Protocol
-version: 0.2.0
+version: 0.3.0
 status: Frozen
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-07-08
-updated: 2026-10-28
+updated: 2026-12-29
 milestone: M4
 category: Standards
 priority: High
@@ -24,6 +24,7 @@ related_features: []
 related_decisions:
   - ADR-0002
   - ADR-0005
+  - ADR-0009
 tags:
   - standards
   - protocol
@@ -98,8 +99,12 @@ Rules         — the actual conventions, each with its rationale
 Examples      — a compliant example and a non-compliant one
 Exceptions    — when deviation is permitted and how it must be documented
 Enforcement   — how violations get caught (lint rule, review checklist,
-                 CI check, or "human review only" if nothing automates it)
+                 CI check, a companion skill, or "human review only" if
+                 nothing automates it)
 ```
+
+A companion skill named under Enforcement (`ADR-0009` rule 6) must be one
+the project records and has enabled. `PRM-REVIEW` then includes its result.
 
 **Lifecycle.** Ordinary specification lifecycle (version-bump revision),
 *not* the Constitution's heavier ADR-plus-remediation bar — Standards are

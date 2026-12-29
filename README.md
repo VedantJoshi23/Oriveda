@@ -140,7 +140,8 @@ Oriveda governs a target project through a bootstrap file that lives in *that* p
 ```text
 You are setting up this project to be governed by the Oriveda engineering
 framework (https://github.com/VedantJoshi23/Oriveda). Add it as a git
-submodule at .oriveda-framework/, then start with PRM-DISCOVERY: ask me
+submodule at .oriveda-framework/. Set up its companion skills (ADR-0009
+rule 1) and tell me what you turned on. Then start with PRM-DISCOVERY: ask me
 what evidence I have about this project (existing code, a PRD, Figma,
 screenshots, a video — anything) and begin Knowledge Acquisition from
 whatever I actually have.
@@ -157,6 +158,7 @@ oriveda/
 │
 ├── .oriveda/
 │   ├── schemas/
+│   ├── companion-skills.yaml
 │   ├── glossary.yaml
 │   ├── knowledge_graph.md
 │   ├── manifest.yaml
@@ -189,7 +191,8 @@ repository's specifications, or a target project's with `--root`
 (`ADR-0004`). A target project whose specs predate Oriveda can declare
 its own lifecycle words, Constitution path and advisory documents in an
 optional `validator:` section of its `knowledge/manifest.yaml`
-(`ADR-0004` v0.2.0). `engine/` is the `oriveda` CLI (`ADR-0006`), which checks
+(`ADR-0004` v0.2.0). `.oriveda/companion-skills.yaml` lists the
+third-party skills new projects start with (`ADR-0009`). `engine/` is the `oriveda` CLI (`ADR-0006`), which checks
 a codebase against its specifications; see `engine/README.md`.
 `site/` is the interactive introduction, a static page published to
 GitHub Pages by `.github/workflows/pages.yml`; it summarizes this README
@@ -296,7 +299,27 @@ framework (https://github.com/VedantJoshi23/Oriveda).
    Oriveda's; they use this project's own DOM-/FEAT-/STD-/ADR- naming,
    not Oriveda's OV- numbering.
 
-5. Once set up, begin with `PRM-DISCOVERY`
+5. Set up companion skills (`ADR-0009`), without waiting for a yes to each:
+   - Read `.oriveda-framework/.oriveda/companion-skills.yaml` and pick the
+     skills whose `applies_when` is true now.
+   - Tell me in one message what each is for, what it would need beyond
+     its instructions, and how to turn it off. Leave its hooks and network
+     access off unless I approve them.
+   - If I already have a skill in my agent tool, use that one. Otherwise
+     read it, then copy its folder at the listed `pin` into this project's
+     skills folder for my agent tool. Don't use an installer that adds
+     hooks.
+   - Record each under `companion_skills:` in this project's
+     `knowledge/manifest.yaml`, in the format `ADR-0009` rule 1 shows.
+     Create the file if needed.
+   - Check that each skill has loaded. If it needs a new session, ask me
+     to start one before you continue.
+   - Add to the bootstrap file: follow `ADR-0009` when using any skill;
+     follow the listed `instructions` for each; before each slice, check
+     the list for skills that now apply; and use no emoji in anything you
+     write, even if a skill's format asks for them.
+
+6. Once set up, begin with `PRM-DISCOVERY`
    (`.oriveda-framework/knowledge/discovery/
    OV-000-knowledge-acquisition.md` and `OV-001-discovery-protocol.md`):
    ask me what evidence I have about this project (existing code, a PRD,
@@ -318,6 +341,12 @@ with what the build taught you. Specs and code then advance together,
 feature by feature. The Constitution and any High-risk spec (domain
 boundaries, data ownership, auth, payments) are always Frozen before
 code that touches them.
+
+**Companion skills are on by default.** A new project starts with the
+skills in `.oriveda/companion-skills.yaml` that apply to it, at pinned
+versions. To turn one off, tell your agent or set `enabled: false` in
+`knowledge/manifest.yaml`. Hooks and network access stay off until you
+approve them, and Frozen specs outrank anything a skill says (`ADR-0009`).
 
 **Upgrading Oriveda later.** Moving the submodule pointer can bring new
 obligations. Each changelog section lists them under "Obligations for
@@ -364,6 +393,7 @@ ADR-0004
 ADR-0005
 ADR-0006
 ADR-0007
+ADR-0009
 ```
 
 ---

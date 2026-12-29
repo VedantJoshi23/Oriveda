@@ -1,8 +1,9 @@
 framework: Oriveda
-version: 0.3.0   # the release number; the engine keeps its own (engine.version)
+version: 0.4.0   # the release number; the engine keeps its own (engine.version)
 knowledge_graph: knowledge_graph.md   # rendered Mermaid diagram, hand-updated
                                         # at each milestone checkpoint
 validation: scripts/validate.py   # run before treating any spec as Frozen
+companion_skills: companion-skills.yaml   # recommended skills, on by default (ADR-0009)
 engine:
   path: engine/
   version: 0.2.0
@@ -43,13 +44,13 @@ documents:
     title: M4 Standards Protocol
     path: knowledge/standards/OV-005-standards-protocol.md
     status: Frozen
-    version: 0.2.0
+    version: 0.3.0
     milestone: M4
   - id: OV-006
     title: M5 Domain Specification Protocol
     path: knowledge/domains/OV-006-domain-specification-protocol.md
     status: Frozen
-    version: 0.4.0
+    version: 0.5.0
     milestone: M5
   - id: OV-007
     title: M6 Feature Specification Protocol
@@ -113,13 +114,13 @@ decisions:
     title: Delegated Review — Letting an Agent Answer for the Owner
     path: knowledge/decisions/ADR-0008-delegated-review.md
     status: Draft
-    version: 0.3.0
+    version: 0.3.1
     milestone: M8
   - id: ADR-0009
     title: Companion Skills — Using Third-Party Agent Skills Alongside Oriveda
     path: knowledge/decisions/ADR-0009-companion-skills.md
-    status: Draft
-    version: 0.4.0
+    status: Frozen
+    version: 1.0.0
     milestone: M8
 
 # The fixed PRM-* catalog is framework-level (defined by OV-008), unlike
@@ -172,7 +173,7 @@ prompts:
     title: Prompt — Review
     path: knowledge/prompts/PRM-REVIEW.md
     status: Draft
-    version: 0.1.0
+    version: 0.2.0
     milestone: M7
     kicks_off: []   # cross-cutting; checks Frozen-spec violations and
                     # unlogged divergences from Draft specs (ADR-0005)

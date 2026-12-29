@@ -1,0 +1,61 @@
+# Oriveda's recommended companion skills (ADR-0009)
+#
+# Being on this list means being ON BY DEFAULT in new projects, once
+# `applies_when` is true. The owner can turn any of them off. Existing
+# projects turn nothing on until their owner agrees.
+#
+# A skill joins only after use on one real slice, with the `trial` note
+# below (ADR-0009 rule 8). It leaves when it is abandoned upstream or a
+# better one replaces it. Changing a `pin` is a reviewed change: read the
+# new version first.
+#
+# `hooks` and `network` say what a project starts with. `offers` says what
+# the owner may approve on top (rule 2). `instructions` travel with the
+# skill, because its own text says otherwise or leaves them out.
+
+skills:
+  - name: grilling
+    source: https://github.com/mattpocock/skills
+    path: skills/productivity/grilling
+    pin: a4351dd7ce7ab86cc94a183efb05abaccbae2470
+    purpose: Interviewing the owner in Discovery
+    applies_when: From the start of Discovery
+    hooks: none
+    network: none
+    offers: Nothing. It has no hooks and makes no network calls.
+    instructions:
+      - Write "Q1 - <title>" and "Recommended - <answer>" instead of its emoji markers (rule 9).
+      - Also ask where the idea came from, and what the owner has experience of and can judge.
+      - Its results go to the OV-001 investigations, not to files of its own (rule 4).
+    trial:
+      date: 2026-12-28
+      caught: A condition that became a stricter test, and the limits and priorities reviewers relied on.
+      cost: Three rounds of questions for the owner. Tokens not measured.
+      got_wrong: Emoji in its format, and no question about the source of the idea.
+      version_used: Not recorded in the trial report, so it may differ from the pin.
+
+  - name: security-audit
+    source: https://github.com/cloudflare/security-audit-skill
+    path: skills/security-audit
+    pin: ff8913ca900023b4b50b7d0db54fb9c321d7d29f
+    purpose: Security review of High-tier slices
+    applies_when: >
+      Before the first slice that is High tier, or that touches sign-in,
+      payments, personal data or untrusted input
+    hooks: none
+    network: none
+    offers: >
+      An optional dependency check that sends public package names and
+      versions to outside services. Needs the owner's yes.
+    instructions:
+      - Use the focused review of one change by default. A full audit uses many agents, so ask the owner first.
+      - Run project code only inside the sandbox the skill requires. Never test deployed or outside systems.
+      - Read the findings it hides by default. Its own pass mark is not a project check (rule 6).
+      - Its threat model and example files are not the project's documents (rule 4).
+      - Test each suggested fix against other forms of the same fault (rule 5).
+    trial:
+      date: 2026-12-29
+      caught: Two real faults that automated checks and the moderator had missed. No false findings.
+      cost: About 151,000 tokens and under three minutes, for one focused review.
+      got_wrong: Its fix for the more serious fault was not enough, and it hid the lesser finding by default.
+      version_used: The pin above, as set in the trial instructions.

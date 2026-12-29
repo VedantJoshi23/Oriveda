@@ -1,7 +1,7 @@
 ---
 id: ADR-0008
 title: Delegated Review — Letting an Agent Answer for the Owner
-version: 0.3.0
+version: 0.3.1
 status: Draft
 owner: Architecture
 reviewers: []
@@ -22,6 +22,7 @@ related_domains: []
 related_features: []
 related_decisions:
   - ADR-0006
+  - ADR-0009
 tags:
   - governance
   - agents
@@ -135,6 +136,8 @@ a claim's confidence under `OV-000`.
 - approving a release, including any `ADR-0005` rule 5 deferral;
 - deciding what the proxy may decide, including when its authority over
   something starts or ends;
+- adopting a companion skill outside Oriveda's recommended list, turning
+  any skill on or off, and approving its hooks or network use (`ADR-0009`);
 - anything matching an "ask me if…" trigger.
 
 For Medium- and Low-tier work, the proxy may acknowledge claims for the
