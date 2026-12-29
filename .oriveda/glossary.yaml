@@ -166,3 +166,10 @@ shared_unit:
     A shared kernel or platform unit, declared with kind: shared in its
     boundary block. Any domain may depend on it; it may depend on no
     domain (ADR-0006 rule 4).
+
+companion_skill:
+  definition: >
+    A third-party agent skill a project uses alongside Oriveda, recorded
+    with a pinned version under companion_skills: in the project's
+    knowledge/manifest.yaml. Oriveda points to skills and never bundles
+    them, and Frozen specifications outrank them (ADR-0009).

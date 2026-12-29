@@ -1,10 +1,12 @@
 ---
 id: ADR-0009
 title: Companion Skills — Using Third-Party Agent Skills Alongside Oriveda
-version: 0.4.0
-status: Draft
+version: 1.0.0
+status: Frozen
 owner: Architecture
-reviewers: []
+reviewers:
+  - Vedant
+  - Oriveda AI
 created: 2026-12-28
 updated: 2026-12-29
 milestone: M8
@@ -15,7 +17,6 @@ depends_on:
   - OV-005
   - ADR-0005
   - ADR-0006
-  - ADR-0008
 required_by: []
 related_documents:
   - OV-008
@@ -24,6 +25,8 @@ related_features: []
 related_decisions:
   - ADR-0001
   - ADR-0003
+  - ADR-0007
+  - ADR-0008
 tags:
   - skills
   - tooling
@@ -34,7 +37,8 @@ complexity: Low
 
 # ADR-0009 — Companion Skills: Using Third-Party Agent Skills Alongside Oriveda
 
-*Draft: nothing here binds until this ADR is Frozen.*
+*Where a rule mentions a proxy, a moderator or the intent brief, it applies
+only to projects that use delegated review (`ADR-0008`).*
 
 ### Context
 
@@ -85,7 +89,8 @@ says.**
 to a new project, before Discovery starts, the agent:
 
 1. reads the recommended list (rule 8) and picks the skills that apply; an
-   interface skill, for example, waits until the project has an interface;
+   interface skill, for example, waits until the project has an interface,
+   and is set up the same way before the first slice that needs it;
 2. tells the owner in one message what each skill is for, what it would
    need under rule 2, and how to turn it off;
 3. installs them at the listed versions and records them, without waiting
@@ -115,8 +120,9 @@ skill back on.
 `pin` is a commit or a release version. Changing it is a reviewed change
 like any other. `source` is the original repository, not a copy of it.
 
-A skill the owner already has in their agent tool is recorded here only if
-the project relies on it. If it has no version to pin, the entry says so.
+A skill the owner already has in their agent tool isn't installed twice.
+It is recorded here only if the project relies on it, with the version the
+owner has. If it has no version to pin, the entry says `pin: none`.
 
 An existing project that upgrades Oriveda is told about the skills, but
 none is turned on until its owner agrees. Skills outside the recommended
@@ -190,8 +196,9 @@ content needs emoji.
 ### Candidates
 
 These were read on 2026-12-28. `grilling` and `security-audit` have each
-been used on a real slice, so they have met rule 8. **None is on by default
-until this ADR is Frozen.** Benchmarks their authors publish are not
+been used on a real slice, so they have met rule 8 and are on the
+recommended list. **The others are candidates only, and none of them is on
+by default.** Benchmarks their authors publish are not
 counted as evidence here.
 
 | Candidate | Would help with | Watch for |
@@ -286,9 +293,15 @@ The owner decided these on 2026-12-28:
 5. Output written with a skill contains no emoji (rule 9). The owner added
    this during the first trial.
 
+On 2026-12-29, when freezing this ADR, the owner also approved:
+
+6. A skill the owner already has isn't installed twice (rule 1).
+7. A skill that doesn't apply yet is set up before the first slice that
+   needs it (rule 1).
+
 ### Required Updates
 
-To apply in the change that freezes this ADR, not before:
+Applied in the change that froze this ADR:
 
 - `.oriveda/companion-skills.yaml`: create it, with only the skills that
   have met rule 8.

@@ -1,0 +1,15 @@
+# <Project Name> Glossary
+#
+# Save this file as knowledge/glossary.yaml. It is optional, and a project
+# has one. It holds the words this project uses with a specific meaning, in
+# the same format as Oriveda's own .oriveda/glossary.yaml.
+#
+# A term defined in a specification is only pointed to here (`defined_in`).
+# If the two disagree, the specification wins (OV-006).
+
+example_term:
+  definition: >
+    One or two sentences saying what it means in this project, and what it
+    doesn't mean if people mix it up with something else.
+  aliases: []       # other words people use for the same thing
+  defined_in:       # optional: the specification that owns it, e.g. DOM-XXX §3

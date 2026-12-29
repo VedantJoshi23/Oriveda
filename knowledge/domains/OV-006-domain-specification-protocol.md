@@ -1,14 +1,14 @@
 ---
 id: OV-006
 title: M5 Domain Specification Protocol
-version: 0.4.0
+version: 0.5.0
 status: Frozen
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-07-08
-updated: 2026-10-28
+updated: 2026-12-29
 milestone: M5
 category: Domains
 priority: Critical
@@ -25,6 +25,7 @@ related_decisions:
   - ADR-0002
   - ADR-0005
   - ADR-0006
+  - ADR-0009
 tags:
   - domains
   - protocol
@@ -102,6 +103,11 @@ Standards Rules: cite the `OV-001` claim it came from (commonly
 `hidden-business-rules` or `domain-discovery`), the Constitution Law it
 implements, or state it's a new decision made at this layer (rare — most
 invariants should already exist somewhere upstream by M5).
+
+**Project glossary (optional).** A project that keeps a glossary keeps one,
+at `knowledge/glossary.yaml` (see `templates/glossary-template.yaml`).
+Terms a domain owns are defined in its Domain Specification, and the
+glossary points there. If the two disagree, the specification wins.
 
 ### Examples
 
