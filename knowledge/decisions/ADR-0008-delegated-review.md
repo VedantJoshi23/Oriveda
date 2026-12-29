@@ -1,12 +1,12 @@
 ---
 id: ADR-0008
 title: Delegated Review — Letting an Agent Answer for the Owner
-version: 0.2.0
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers: []
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 milestone: M8
 category: Decision
 priority: High
@@ -87,8 +87,8 @@ at `knowledge/discovery/INTENT-BRIEF.md` in the target project. It holds:
 - the goals, and what success looks like;
 - where the idea came from, with any guide, document, example or product
   behind it, read before the brief is approved;
-- which decisions the owner can judge, and which they would rather leave
-  to a recommendation;
+- what the owner has direct experience of, which decisions they can judge,
+  and which they would rather leave to a recommendation;
 - priorities, in order, for when goals conflict;
 - non-negotiables and things explicitly not wanted;
 - "ask me if…" triggers, which add to the reserved list in rule 3.
@@ -103,14 +103,23 @@ earlier answers that cited the changed part.
 | Basis | Meaning | What happens |
 | --- | --- | --- |
 | **Cited** | The brief or a Frozen spec answers the question | Answer with the reference and continue |
-| **Preference** | Neither covers it, and it turns on what the owner wants: what users see, what the product does by default, what it remembers, how it words things | Ask the owner, in a batch |
+| **Preference** | Neither covers it, and the owner or a user would notice if it were different: what they see, which of their data is used, what the product does by default, what it remembers, how it words things. A technical reason doesn't change this | Ask the owner, or show them, as below |
+| **Fact to look up** | The answer exists outside the project, such as a file's real layout or what a code means | Find a source. Without one, mark it unconfirmed and list it in the digest. Never guess it, and don't ask the owner unless they would know |
 | **Assumed** | Neither covers it, it is a technical choice, and it is cheap to reverse | Log it, list it as an open question in the slice's spec, and continue |
 | **Escalated** | The decision is reserved, a trigger applies, or a wrong guess is costly to reverse | Ask the owner. Work that depends on it waits; other work continues |
 
-Preferences go to the owner in one short batch before the slice is built,
-in plain words, each with a recommendation. One that comes up later doesn't
-stop work if it is cheap to reverse: the builder uses the recommendation,
-logs it as provisional, and it joins the next batch or the digest. When it
+Preferences are sorted by what a wrong guess would cost:
+
+- **Ask first** if the choice changes a result, changes which data is used,
+  hides something from the user, or is hard to change later. These go to
+  the owner in one short batch before the slice is built. The proxy reads
+  the builder's full list of questions before the batch goes out.
+- **Show later** if it is smaller than that. The builder uses the
+  recommendation, logs it as provisional, and lists it in the digest.
+
+One that comes up during the build follows the same split. If it must be
+asked, only the work that depends on it waits. Questions are in plain
+words, each with a recommendation and the best reason against it. When it
 isn't clear whether a choice is a preference or technical, it is a
 preference.
 
@@ -130,7 +139,9 @@ a claim's confidence under `OV-000`.
 
 For Medium- and Low-tier work, the proxy may acknowledge claims for the
 `ADR-0005` rule 3 confidence gate, and may freeze specs, when its basis
-is *Cited*. High-tier claims need the owner's acknowledgement.
+is *Cited*. High-tier claims need the owner's acknowledgement. The request
+to freeze a High-tier spec lists the claims it rests on and their
+confidence, so that the owner's approval covers both, and the log says so.
 
 **4. The roles stay separate.**
 
@@ -147,11 +158,16 @@ is *Cited*. High-tier claims need the owner's acknowledgement.
 - each acceptance criterion against test output or observed behavior;
 - `oriveda check boundaries`, where the project uses the engine;
 - that every *Cited* answer is supported by the text it cites;
-- that no *Assumed* answer is really a preference or a reserved decision;
+- that no *Assumed* answer is really a preference or a reserved decision.
+  For each one, it writes down what the owner or a user would notice if the
+  answer were different. Unless that is "nothing", the answer is a
+  preference;
 - that no reserved decision was taken by the proxy.
 
 It works from command output, not from the builder's summary of it. A
-check that couldn't run is reported as not run, never as passed.
+check that couldn't run is reported as not run, never as passed. A fault is
+reported to the owner as fixed only after the moderator has checked the
+fix.
 
 **6. Rounds stop on agreement, with a soft limit of five.** A review ends
 when the builder, proxy and moderator agree and no check is failing.
@@ -159,7 +175,9 @@ Agreement can't override a failed check, because waiving one is reserved
 for the owner (rule 3). If they still disagree after five rounds, they are
 treated as deadlocked. The moderator escalates to the owner with each
 position and its evidence, and may not settle it by picking a side. The
-owner can decide, or allow more rounds.
+owner can decide, or allow more rounds. The spec and the build are separate
+reviews, each with its own count. A new question raised during a review
+doesn't restart it.
 
 **7. Records name who decided.** Each target project that delegates keeps
 one log, at `knowledge/decisions/DELEGATION-LOG.md`. It records assumed
@@ -169,7 +187,8 @@ the question, the decision, its basis and who decided (`proxy` or `owner`).
 
 The proxy's answer is saved in full, in its own words, not summarized by
 the builder. Rows are never edited. A correction or an owner's later
-verdict is a new row that points to the old one.
+verdict is a new row that points to the old one. A review or answer and its
+row are saved in the same commit.
 
 In a spec's `reviewers` field, a proxy is written as `Proxy agent`, never
 as the owner's name.
@@ -183,7 +202,10 @@ behavior.
 It is written in plain words, with a recommendation for each decision. For
 a technical choice the owner can't judge, they may accept the
 recommendation without assessing it. The log then says `accepted on
-recommendation`, not `confirmed`.
+recommendation`, not `confirmed`. "I don't know" is never recorded as
+agreement.
+
+The moderator checks the digest against the log before the owner gets it.
 
 ### Consequences
 
@@ -192,14 +214,17 @@ recommendation`, not `confirmed`.
   decisions that need it.
 - **Harder:** discovery asks more of the owner, because a thin brief
   means more escalations, and each slice starts with a batch of
-  preferences. Each slice costs more tokens. The log is one
-  more thing to keep current.
+  preferences. Each slice costs more tokens. The log is one more thing to
+  keep current.
 - **Risk — rubber-stamping:** an owner may confirm the digest unread.
   Oriveda can record that the owner confirmed it, but not that they read
   it.
 - **Risk — stretched citations:** a proxy may cite the brief for
   something it doesn't say. Rule 5 has the moderator check this, but the
   moderator can share the proxy's blind spots.
+- **Risk — leading recommendations:** an owner may accept whatever is
+  recommended. Rule 2 asks for the best reason against each one, which may
+  not be enough.
 - **Risk — unenforced rules:** these rules depend on agents following
   them. No tool checks them yet.
 
@@ -225,8 +250,35 @@ wrote the report, and was part of what was tested.
 This is one feature and a small sample. It can show that a rule failed,
 not that one is reliable.
 
-Version 0.2.0 changes rules 1 to 5, 7 and 8 in response. The
-owner approved those changes after reading the trial report.
+Version 0.2.0 changes rules 1 to 5, 7 and 8 in response. The owner
+approved those changes after reading the trial report.
+
+### Second Trial
+
+The same project built a second, High-tier feature under version 0.2.0 on
+2026-12-28 and 2026-12-29. An independent agent wrote the report, and the
+builder added marked corrections. The owner had not yet answered the
+digest, so rule 8 is only partly tested.
+
+- **Rule 2 failed again.** Five answers logged as *Assumed* were wholly or
+  partly preferences. The builder, proxy, moderator and independent agent
+  all let them pass, although the rule already covered them. Only the
+  owner's blind answers showed it.
+- **The proxy still guessed badly.** Where the owner gave a firm answer, it
+  matched 1 of 1 *Cited* and 1 of 7 *Assumed*, with one partial match. The
+  two trials were scored differently, so this shows no trend.
+- **Review found real faults** while every automated check passed,
+  including limits that didn't work and rows that disappeared without a
+  true notice. The moderator also passed three criteria wrongly.
+- **The log was never edited,** which the git history confirms. Some rows
+  were late.
+- **The owner was asked too much:** 20 questions, besides 17 for the blind
+  comparison. They accepted all 13 recommended preferences unchanged.
+- **Cost:** roughly 1.2 to 1.5 million tokens without the builder's. The
+  tool's numbers weren't reliable.
+
+Version 0.3.0 changes rules 1 to 3 and 5 to 8 in response. The owner
+approved those changes after reading the trial report.
 
 ### Settled During Drafting
 
@@ -258,12 +310,12 @@ To apply in the change that freezes this ADR, not before:
 
 ### Revisit Criteria
 
-- **Second trial before freezing:** run one more real slice under the
-  revised rules. The owner answers the same questions without seeing the
-  proxy's answers, then the two sets are compared. Someone other than the
-  builder writes or checks the questions, so that they don't hint at the
-  answers and the owner can understand them. Mismatches on *Cited* answers mean the rules are
-  too loose; mismatches on *Assumed* ones show what the brief lacks.
+- **Third trial before freezing:** run one ordinary slice under the
+  revised rules, without a blind comparison. In the digest, the owner marks
+  any *Assumed* answer they would have wanted to be asked about or shown.
+  Freeze if there are none and the number of questions felt reasonable. If
+  rule 2 fails a third time, drop *Assumed* answers by the proxy instead of
+  rewording the rule again.
 - **Too loose:** owners often overturn proxy decisions at release.
 - **Too tight:** escalations interrupt the owner so often that delegating
   saves no attention.
