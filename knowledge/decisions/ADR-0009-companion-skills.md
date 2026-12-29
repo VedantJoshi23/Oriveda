@@ -1,12 +1,12 @@
 ---
 id: ADR-0009
 title: Companion Skills — Using Third-Party Agent Skills Alongside Oriveda
-version: 0.3.0
+version: 0.4.0
 status: Draft
 owner: Architecture
 reviewers: []
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-29
 milestone: M8
 category: Decision
 priority: Medium
@@ -127,8 +127,8 @@ either choice.
 skill's instructions, not programs that run by themselves or contact
 outside services. Skills start with `hooks: none` and `network: none`. The
 owner is told which hooks a skill offers, what it downloads and what it
-sends elsewhere, and what they approve is recorded in those two fields. A
-skill that can't work without them stays off until they are approved.
+sends elsewhere, and what they approve or refuse is recorded in those two fields
+when they answer. A skill that can't work without them stays off until they are approved.
 
 **3. Frozen specifications win.** When a skill's advice conflicts with a
 Frozen spec, the spec is followed. When it conflicts with a spec that
@@ -149,31 +149,36 @@ but the result goes where Oriveda keeps it:
 
 If a skill can't work without its own file, that file is a derived copy.
 It points to the specification it came from, and loses to it on any
-conflict.
+conflict. A skill's own files, such as a sample threat model, are never
+read as the project's documents.
 
 **5. Skill output is evidence, with a confidence.** Under `OV-000`:
 
 - a finding someone can reproduce, by running a command or following a
   source location, may be Fact;
 - an agent's judgement is Inference at most;
-- a clean result means "nothing found", and is never Fact.
+- a clean result means "nothing found", and is never Fact;
+- a suggested fix is a proposal. It is tested against other forms of the
+  same fault before the fault is called fixed.
 
 **6. Skills plug into places that already exist.** A Standard may name a
 skill or its checker under Enforcement, and `PRM-REVIEW` then includes the
-result. Only a check named there can block a merge or a freeze. The
-`OV-008` catalog stays at seven prompts.
+result. Only a check named there can block a merge or a freeze. A skill's
+own pass mark doesn't replace the project's checks, and every finding is
+read, including those the skill hides by default. The `OV-008` catalog stays at seven prompts.
 
 **7. Builder skills stay with the builder.** In a delegated project, a
 skill that shapes how code is written isn't loaded into the proxy or
 moderator (`ADR-0008` rule 4). If it can't be kept out, it isn't used in
-that project.
+that project. The log says whether the agent tool enforced this or the
+agents were only told.
 
 **8. Recommended only after use.** Oriveda's list of recommended skills
 lives in `.oriveda/companion-skills.yaml`, not in this ADR, so it can
 change without amending a decision. Being on it means being on by default,
 so a skill joins only after it has been used on one real slice, with a
-short note of what it caught, what it cost and what it got wrong. It leaves when it is abandoned upstream, or when a
-better one replaces it.
+short note of what it caught, what it cost and what it got wrong. It
+leaves when it is abandoned upstream, or when a better one replaces it.
 
 **9. No emoji.** Replies, reports, specs, code comments and commit
 messages written with a skill contain no emoji or emoticons, even when the
@@ -184,8 +189,8 @@ content needs emoji.
 
 ### Candidates
 
-These were read on 2026-12-28. Only `grilling` has been used on a real
-slice, so it is the only one that has met rule 8. **None is on by default
+These were read on 2026-12-28. `grilling` and `security-audit` have each
+been used on a real slice, so they have met rule 8. **None is on by default
 until this ADR is Frozen.** Benchmarks their authors publish are not
 counted as evidence here.
 
@@ -222,6 +227,31 @@ needs no network and reports no findings.
 
 This led to the loading check and the note on already installed skills in
 rule 1. The owner approved both after reading the trial report.
+
+### Second Trial
+
+The same project used `security-audit` on 2026-12-28 and 2026-12-29, for
+one focused review of a High-tier feature. This is its rule 8 note, from a
+report by an independent agent:
+
+- **Caught:** two real faults that automated checks and the moderator had
+  missed, both ways for a small file to use up memory or time. No false
+  findings.
+- **Cost:** about 151,000 tokens and under three minutes.
+- **Got wrong:** its fix for the more serious fault wasn't enough. It
+  passed the change and hid the lesser finding by default. It read its own
+  sample threat model as the project's.
+- **Use it for:** High-tier slices. Its full audit, sandbox and dependency
+  check weren't tried.
+
+Rules 4, 5, 7 and 9 held, and so did the tested parts of 1, 2 and 6.
+Nothing ran or contacted an outside service without the owner's yes, as far
+as the report shows. Still untested: skills on by default in a new project,
+turning one off, approved hooks or network use, and a conflict with a
+Frozen spec.
+
+Version 0.4.0 changes rules 2 and 4 to 7 in response. The owner approved
+those changes after reading the trial report.
 
 ### Consequences
 
@@ -280,8 +310,9 @@ To apply in the change that freezes this ADR, not before:
 
 ### Revisit Criteria
 
-- **Second trial before freezing:** use a candidate that reports findings
-  or needs hooks or network access, so that rules 2, 5 and 6 are tested.
+- The first new project to start with skills on by default, and the first
+  approved hook or network use. Neither has been tried, so check rules 1
+  and 2 then.
 - Owners often turn off the same skill. It shouldn't be on by default.
 - Skills keep writing outside `knowledge/` despite rule 4. The rule then
   needs a tool to enforce it.
