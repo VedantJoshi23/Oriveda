@@ -522,3 +522,54 @@ A project that already has one may see new errors, for example for a missing
 Skills on by default in a new project, turning one off, and approved hooks
 or network use. `ADR-0009` says to check rules 1 and 2 when these first
 happen.
+
+---
+
+## v0.5.0: Delegated Review (post-M8)
+
+An owner can now step back after Discovery and let a proxy agent answer for
+them, within limits they have written down. `ADR-0008` was tried on three
+features in two consuming projects before it was frozen.
+
+### Added
+
+- `ADR-0008` v1.0.0 (Frozen): delegated review, opt-in. A proxy answers
+  within an owner-approved intent brief, a moderator checks it and the
+  builder against evidence, and costly decisions stay with the owner.
+- `templates/intent-brief-template.md` and
+  `templates/delegation-log-template.md`.
+- Taxonomy: `INTENT-BRIEF`, `DELEGATION-LOG` and `DEL-NNN` rows. Glossary:
+  *proxy*, *moderator*, *intent brief*.
+
+### Changed
+
+- `ADR-0009` v1.1.0: a workaround is recorded with the skill's pin (rule 1),
+  a clean scan counts only after the scanner is shown to work (rule 5), and
+  results a skill drops as out of scope are read too (rule 6).
+- `.oriveda/companion-skills.yaml`: three more instructions for
+  `security-audit`, and what a full audit found and cost.
+- `ADR-0005` v1.1.0: a proxy may acknowledge claims for Medium- and Low-tier
+  work where `ADR-0008` allows it.
+- `OV-001` v0.2.0 and `PRM-DISCOVERY` v0.2.0 (Draft): produce the intent
+  brief when the owner chooses to delegate.
+- `PRM-FEATURE` v0.2.0 and `PRM-REVIEW` v0.3.0 (Draft): follow and check
+  `ADR-0008` in projects that delegate.
+- `README.md`: a short note on delegated review.
+
+### Obligations for consuming projects
+
+None, unless the owner chooses delegated review. Two things may show up:
+
+- `scripts/validate.py --root` now checks files under `knowledge/` whose
+  names start with `INTENT-`, `DELEGATION-` or `DEL-`. A project that has
+  used a Draft of `ADR-0008` may need to list its brief and log in its
+  manifest. Rows already written stay as they are.
+- A project that uses `security-audit` should follow the three new
+  instructions. The pin is unchanged.
+
+### Not yet tried
+
+Having the builder look into each assumption before the proxy decides, and
+saving the exact texts the owner saw. `ADR-0008` says the next delegated
+slice must check both, and that the proxy loses the right to assume if they
+fail.

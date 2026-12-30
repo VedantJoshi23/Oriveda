@@ -134,3 +134,33 @@ prefixes:
       knowledge/decisions/DIVERGENCE-LOG.md (ADR-0007 rule 5). Its rows are
       DIV-NNN entries.
     example: DIVERGENCE-LOG
+
+  INTENT:
+    name: Intent brief
+    scope: project
+    pattern: 'INTENT-BRIEF'
+    description: >
+      What a target project's owner wants, for agents that answer on the
+      owner's behalf, at knowledge/discovery/INTENT-BRIEF.md. Only in
+      projects that use delegated review (ADR-0008 rule 1).
+    example: INTENT-BRIEF
+
+  DELEGATION:
+    name: Delegation log
+    scope: project
+    pattern: 'DELEGATION-LOG'
+    description: >
+      A target project's single log of delegated decisions, at
+      knowledge/decisions/DELEGATION-LOG.md (ADR-0008 rule 7). Its rows are
+      DEL-NNN entries.
+    example: DELEGATION-LOG
+
+  DEL:
+    name: Delegation log row
+    scope: project
+    pattern: 'DEL-[0-9]{3}'
+    description: >
+      One recorded answer, review or decision in a target project's
+      delegation log (ADR-0008 rule 7). Never edited; a correction is a new
+      row.
+    example: DEL-001

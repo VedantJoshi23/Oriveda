@@ -33,6 +33,7 @@ graph TD
     ADR0005["ADR-0005<br/>Progressive Rigor"]
     ADR0006["ADR-0006<br/>Oriveda Engine"]
     ADR0007["ADR-0007<br/>Adopting Upgrades"]
+    ADR0008["ADR-0008<br/>Delegated Review"]
     ADR0009["ADR-0009<br/>Companion Skills"]
 
     OV001 --> OV000
@@ -83,13 +84,16 @@ graph TD
     ADR0007 --> ADR0004
     ADR0007 --> ADR0005
     ADR0007 --> ADR0006
+    ADR0008 --> OV000
+    ADR0008 --> ADR0005
+    ADR0008 --> ADR0007
     ADR0009 --> OV000
     ADR0009 --> OV005
     ADR0009 --> ADR0005
     ADR0009 --> ADR0006
 
     classDef adr fill:#4a3b6b,stroke:#8b7bb8,color:#fff
-    class ADR0001,ADR0002,ADR0003,ADR0004,ADR0005,ADR0006,ADR0007,ADR0009 adr
+    class ADR0001,ADR0002,ADR0003,ADR0004,ADR0005,ADR0006,ADR0007,ADR0008,ADR0009 adr
 ```
 
 ## Reading this graph

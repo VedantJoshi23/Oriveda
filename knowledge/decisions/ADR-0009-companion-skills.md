@@ -1,14 +1,14 @@
 ---
 id: ADR-0009
 title: Companion Skills — Using Third-Party Agent Skills Alongside Oriveda
-version: 1.0.0
+version: 1.1.0
 status: Frozen
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-12-28
-updated: 2026-12-29
+updated: 2026-12-30
 milestone: M8
 category: Decision
 priority: Medium
@@ -118,7 +118,8 @@ The owner turns a skill off at any time by saying so or by setting
 skill back on.
 
 `pin` is a commit or a release version. Changing it is a reviewed change
-like any other. `source` is the original repository, not a copy of it.
+like any other. `source` is the original repository, not a copy of it. A
+workaround the skill needs is recorded in the same entry as its pin.
 
 A skill the owner already has in their agent tool isn't installed twice.
 It is recorded here only if the project relies on it, with the version the
@@ -163,7 +164,9 @@ read as the project's documents.
 - a finding someone can reproduce, by running a command or following a
   source location, may be Fact;
 - an agent's judgement is Inference at most;
-- a clean result means "nothing found", and is never Fact;
+- a clean result means "nothing found", and is never Fact. A clean scan
+  counts only after a test file with known faults shows that the scanner
+  works;
 - a suggested fix is a proposal. It is tested against other forms of the
   same fault before the fault is called fixed.
 
@@ -171,7 +174,8 @@ read as the project's documents.
 skill or its checker under Enforcement, and `PRM-REVIEW` then includes the
 result. Only a check named there can block a merge or a freeze. A skill's
 own pass mark doesn't replace the project's checks, and every finding is
-read, including those the skill hides by default. The `OV-008` catalog stays at seven prompts.
+read, including those the skill hides by default or drops as out of scope.
+The `OV-008` catalog stays at seven prompts.
 
 **7. Builder skills stay with the builder.** In a delegated project, a
 skill that shapes how code is written isn't loaded into the proxy or
@@ -260,6 +264,27 @@ Frozen spec.
 Version 0.4.0 changes rules 2 and 4 to 7 in response. The owner approved
 those changes after reading the trial report.
 
+### Third Trial
+
+A second consuming project, an existing one, opted in to `security-audit`
+and `impeccable` on 2026-12-29 and 2026-12-30.
+
+- **`security-audit`, full audit:** most of its findings held up when a
+  second agent checked them. It used 45 agents, about 53 US dollars at list
+  price. It counted 1 route where there were over 100 and so left out a
+  pass, took its own sample threat model for the project's again, and kept
+  out-of-scope results out of its final report.
+- **`impeccable`:** its scanner found planted faults, but reported nothing
+  on four pages that wrongly looked empty, before or after the fix. On
+  another page it found text that was too small. Its design guidance wasn't
+  used. It stays off the recommended list.
+- **Rules:** the owner approved one advisory lookup and one download and
+  refused a hook, and that held (rule 2). Rules 4, 5, 8 and 9 held. Turning
+  a skill off and a conflict with a Frozen spec are still untested.
+
+Version 1.1.0 changes rules 1, 5 and 6 in response. The owner approved
+those changes after reading the trial's notes.
+
 ### Consequences
 
 - **Easier:** Standards can name real enforcement. Projects can use good
@@ -324,8 +349,8 @@ Applied in the change that froze this ADR:
 ### Revisit Criteria
 
 - The first new project to start with skills on by default, and the first
-  approved hook or network use. Neither has been tried, so check rules 1
-  and 2 then.
+  approved hook. Neither has been tried, so check rules 1 and 2 then.
+  Approved network use has been tried once.
 - Owners often turn off the same skill. It shouldn't be on by default.
 - Skills keep writing outside `knowledge/` despite rule 4. The rule then
   needs a tool to enforce it.
