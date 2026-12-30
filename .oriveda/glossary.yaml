@@ -173,3 +173,21 @@ companion_skill:
     with a pinned version under companion_skills: in the project's
     knowledge/manifest.yaml. Oriveda points to skills and never bundles
     them, and Frozen specifications outrank them (ADR-0009).
+
+proxy:
+  definition: >
+    An agent that answers and critiques on the owner's behalf in a project
+    that uses delegated review. It acts only within the intent brief, never
+    takes a reserved decision, and is never recorded as the owner (ADR-0008).
+
+moderator:
+  definition: >
+    The agent that checks the builder and the proxy against evidence in a
+    project that uses delegated review. It runs the checks itself and can't
+    settle a deadlock by picking a side (ADR-0008 rules 5 and 6).
+
+intent_brief:
+  definition: >
+    A short, owner-approved statement of goals, priorities, limits and "ask
+    me if" triggers, at knowledge/discovery/INTENT-BRIEF.md in the target
+    project. Delegated review can't start without it (ADR-0008 rule 1).

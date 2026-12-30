@@ -348,6 +348,13 @@ versions. To turn one off, tell your agent or set `enabled: false` in
 `knowledge/manifest.yaml`. Hooks and network access stay off until you
 approve them, and Frozen specs outrank anything a skill says (`ADR-0009`).
 
+**Delegated review is optional.** If you want to step back after
+Discovery, tell your agent to use delegated review (`ADR-0008`). You approve
+a short intent brief, then a proxy agent answers within it and a moderator
+checks the work. Costly decisions still come to you, every delegated answer
+is logged under the agent's name, and each slice ends with a short digest. It
+costs more tokens.
+
 **Upgrading Oriveda later.** Moving the submodule pointer can bring new
 obligations. Each changelog section lists them under "Obligations for
 consuming projects". Existing work that breaks a newly arrived rule is
@@ -393,6 +400,7 @@ ADR-0004
 ADR-0005
 ADR-0006
 ADR-0007
+ADR-0008
 ADR-0009
 ```
 

@@ -1,14 +1,14 @@
 ---
 id: OV-001
 title: M1 Discovery Protocol
-version: 0.1.1
+version: 0.2.0
 status: Frozen
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-07-08
-updated: 2026-07-08
+updated: 2026-12-30
 milestone: M1
 category: Discovery
 priority: Critical
@@ -21,6 +21,7 @@ related_domains: []
 related_features: []
 related_decisions:
   - ADR-0002
+  - ADR-0008
 tags:
   - discovery
   - investigation
@@ -146,6 +147,12 @@ each investigation; the human confirms whether the interpretation matches
 reality, supplies context the evidence can't contain, and approves or
 redirects recommendations.
 
+**If the owner chooses delegated review (`ADR-0008`),** Discovery also
+produces an intent brief at `knowledge/discovery/INTENT-BRIEF.md`, from
+`templates/intent-brief-template.md`. An agent may interview the owner and
+draft it. Only the owner approves it, and no agent answers on the owner's
+behalf before that.
+
 **Definition of Done for M1** is in the Validation Layer below.
 
 #### Examples
@@ -244,6 +251,8 @@ the whole Discovery phase.
       and available to inform M2 Constitution and M3 Architecture.
 - [ ] At least one worked example of this protocol exists under
       `examples/`, per `ADR-0002`.
+- [ ] If the project delegates review: the owner has approved the intent
+      brief (`ADR-0008` rule 1).
 
 #### Cross References
 

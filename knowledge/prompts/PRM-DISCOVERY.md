@@ -1,14 +1,14 @@
 ---
 id: PRM-DISCOVERY
 title: "Oriveda — Prompt: Discovery"
-version: 0.1.0
+version: 0.2.0
 status: Draft
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-09-26
-updated: 2026-09-26
+updated: 2026-12-30
 milestone: M7
 category: Prompts
 priority: High
@@ -22,6 +22,7 @@ related_domains: []
 related_features: []
 related_decisions:
   - ADR-0003
+  - ADR-0008
 tags:
   - prompt
 risk: Low
@@ -47,6 +48,8 @@ specification yet, so this prompt points at Oriveda itself.
 - `OV-001` Discovery Protocol
 - If the project already has an evidence log, that log (append-only; new
   entries continue its numbering)
+- If the owner chooses delegated review: `ADR-0008` and
+  `templates/intent-brief-template.md`
 
 ### Task
 
@@ -56,16 +59,21 @@ evidence item and the claims extracted from it with confidence and
 citations, then run the ten investigations and roll them up into
 recommendations.
 
+If the owner chooses delegated review, end by interviewing them for the
+intent brief and drafting it (`ADR-0008` rule 1).
+
 ### Constraints
 
 - No Constitution exists yet, so no Law binds this session; `OV-000` and
   `OV-001` Validation Layer rules do.
 - Every claim cites evidence; inferences are labelled as such (`OV-000`).
+- Only the owner approves the intent brief.
 
 ### Expected Deliverables
 
 - The project's evidence log (`EVD-`, `KC-` entries)
 - The ten `DISC-` investigations and the recommendations roll-up (`OV-001`)
+- With delegated review, the intent brief
 
 ### Definition of Done
 

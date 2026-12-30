@@ -1,14 +1,14 @@
 ---
 id: ADR-0005
 title: Progressive Rigor — Only Frozen Specifications Win
-version: 1.0.1
+version: 1.1.0
 status: Frozen
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-30
 milestone: M8
 category: Decision
 priority: High
@@ -29,6 +29,7 @@ related_features: []
 related_decisions:
   - ADR-0001
   - ADR-0002
+  - ADR-0008
 tags:
   - governance
   - lifecycle
@@ -143,6 +144,9 @@ when:
 - assumption-tier claims (<60%) on the slice's path are listed in the
   slice's spec as open questions, not built on silently.
 
+In a project that uses delegated review, a proxy agent may give the owner's
+acknowledgement for Medium- and Low-tier work, within `ADR-0008` rule 3.
+
 Protocol work (M1–M7) can proceed in parallel with implementation, and
 can lag it, under the same rule.
 
@@ -236,3 +240,6 @@ was revised from v0.1.0 to v0.2.0:
 *v1.0.1 (2026-10-28), non-semantic (`ADR-0007` rule 3): the Frozen
 row of rule 1 now says plainly that ADR-plus-remediation applies to a
 Constitution only.*
+
+*v1.1.0 (2026-12-30): rule 3 allows a proxy agent to acknowledge claims
+where `ADR-0008` permits it. Nothing changes without delegated review.*

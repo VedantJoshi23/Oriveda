@@ -9,6 +9,9 @@
 # better one replaces it. Changing a `pin` is a reviewed change: read the
 # new version first.
 #
+# `trial` is the use that put the skill on the list. `later_use` adds what
+# another project learned.
+#
 # `hooks` and `network` say what a project starts with. `offers` says what
 # the owner may approve on top (rule 2). `instructions` travel with the
 # skill, because its own text says otherwise or leaves them out.
@@ -50,6 +53,9 @@ skills:
     instructions:
       - Use the focused review of one change by default. A full audit uses many agents, so ask the owner first.
       - Run project code only inside the sandbox the skill requires. Never test deployed or outside systems.
+      - Pass `--no-threat-model` when planning, unless the project has its own threat model. Otherwise it takes its sample for the project's.
+      - Compare the number of routes it counts with the real number. If they differ, add the entry-point pass by hand.
+      - Read the results it drops as out of scope. They are missing from its final report and its totals.
       - Read the findings it hides by default. Its own pass mark is not a project check (rule 6).
       - Its threat model and example files are not the project's documents (rule 4).
       - Test each suggested fix against other forms of the same fault (rule 5).
@@ -59,3 +65,10 @@ skills:
       cost: About 151,000 tokens and under three minutes, for one focused review.
       got_wrong: Its fix for the more serious fault was not enough, and it hid the lesser finding by default.
       version_used: The pin above, as set in the trial instructions.
+    later_use:
+      date: 2026-12-29
+      scope: A full audit of an existing project, with the sandbox and the approved dependency check.
+      caught: Real faults across several files. Most findings held up when a second agent checked them.
+      cost: 45 agents, about 53 US dollars at list price.
+      got_wrong: Counted 1 route where there were over 100, used its sample threat model, and left dropped results out of its report.
+      version_used: The pin above. The project's copy was compared with it.

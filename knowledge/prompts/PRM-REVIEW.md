@@ -1,14 +1,14 @@
 ---
 id: PRM-REVIEW
 title: "Oriveda — Prompt: Review"
-version: 0.2.0
+version: 0.3.0
 status: Draft
 owner: Architecture
 reviewers:
   - Vedant
   - Oriveda AI
 created: 2026-09-26
-updated: 2026-12-29
+updated: 2026-12-30
 milestone: M7
 category: Prompts
 priority: High
@@ -24,6 +24,7 @@ related_decisions:
   - ADR-0003
   - ADR-0005
   - ADR-0006
+  - ADR-0008
   - ADR-0009
 tags:
   - prompt
@@ -49,6 +50,8 @@ them itself. Paths to Oriveda files assume the submodule location from
   the project uses the engine (`ADR-0006`)
 - The result of each companion skill that an applicable Standard names under
   Enforcement and the project has enabled (`ADR-0009` rule 6)
+- If the project delegates review: `ADR-0008`, the approved intent brief,
+  the delegation log and the saved answers it cites
 - `templates/review-template.md`
 - The change under review: a spec draft at Architecture Review, or a diff,
   commit or pull request
@@ -66,6 +69,11 @@ Considerations: the mechanics are inherited, not redefined here).
 Treat a skill's result as evidence under `ADR-0009` rules 5 and 6: read
 every finding, including those it hides, and never record a clean result as
 proof. A named skill that didn't run is reported as not run.
+
+If the project delegates review, also check the change against `ADR-0008`
+rules 2 to 8. A reserved decision taken by a proxy, an edited log row, or an
+assumed answer built before the moderator's check is a finding. When this
+prompt runs as the moderator, rules 4 and 5 bind the session.
 
 ### Constraints
 
